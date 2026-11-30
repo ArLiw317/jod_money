@@ -161,7 +161,7 @@ const kp=act=>`<div class="kp">${['1','2','3','4','5','6','7','8','9','','0','bs
 function renderGate(){
   const g=$('#gate'),logo=`<span class="lg">${ic(S.user?'lock':'wallet',28)}</span>`;
   if(S.user===undefined){g.innerHTML=`<div class="gate"><div class="gb">${logo}<h2>จดเงิน</h2><p class="mu">กำลังโหลด…</p></div></div>`;return}
-  if(S.user===null){g.innerHTML=`<div class="gate"><div class="gb">${logo}<h2>จดเงิน</h2><p class="mu" style="margin:4px 0 0">เข้าสู่ระบบครั้งแรกในเครื่องนี้</p><form id="login"><input class="in" type="email" id="em" placeholder="อีเมล" autocomplete="username" required><input class="in" type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password" required><button class="btn pri full" style="margin-top:4px" ${S.busy?'disabled':''}>${S.busy?'กำลังเข้าสู่ระบบ…':'เข้าสู่ระบบ'}</button><p style="color:var(--red);margin:0;min-height:22px;font-size:14px;text-align:center">${esc(S.loginErr)}</p></form></div></div>`;return}
+  if(S.user===null){g.innerHTML=`<div class="gate"><div class="gb">${logo}<h2>จดเงิน</h2><p class="mu" style="margin:4px 0 0">เข้าสู่ระบบครั้งแรกในเครื่องนี้</p><form id="login"><input class="in" type="email" id="em" placeholder="อีเมล" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required><input class="in" type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password" required><button class="btn pri full" style="margin-top:4px" ${S.busy?'disabled':''}>${S.busy?'กำลังเข้าสู่ระบบ…':'เข้าสู่ระบบ'}</button><p style="color:var(--red);margin:0;min-height:22px;font-size:14px;text-align:center">${esc(S.loginErr)}</p></form></div></div>`;return}
   if(!S.locked){g.innerHTML='';return}
   const set=S.pinMode!=='enter',title=S.pinMode==='enter'?'ใส่รหัส PIN':S.pinMode==='new'?'ตั้งรหัส PIN 4 หลัก':'ใส่ PIN อีกครั้งเพื่อยืนยัน';
   g.innerHTML=`<div class="gate"><div class="gb">${logo}<h2>จดเงิน</h2><p class="mu" style="margin:4px 0 0">${title}</p><div class="dots ${S.pinErr?'shake':''}">${[0,1,2,3].map(i=>`<i class="${i<S.pin.length?'f':''}"></i>`).join('')}</div><p class="mu" style="min-height:22px;margin:0;color:${S.pinErr?'var(--red)':'var(--mute)'}">${esc(S.pinErr||(set?'ใช้ปลดล็อกแอปในเครื่องนี้':''))}</p>${kp('pinkey')}${S.pinMode==='enter'?'<button class="link" data-a="forgot">ลืม PIN? เข้าสู่ระบบใหม่</button>':S.pinMode==='new'&&store.get(pinKey())?'<button class="link" data-a="pincancel">ยกเลิก</button>':''}</div></div>`}
@@ -241,7 +241,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&S.sheet)close();
   if(S.sheet==='tx'&&!e.target.closest?.('input')){if(/^[0-9.]$/.test(e.key))A.key(e.key);else if(e.key==='Backspace')A.key('bs');else if(e.key==='Enter')A.savetx()}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();S.busy=true;S.loginErr='';renderGate();
-  try{await fb.login($('#em').value.trim(),$('#pw').value)}catch(err){S.busy=false;S.loginErr=/network/.test(err.code)?'ไม่มีอินเทอร์เน็ต':'อีเมลหรือรหัสผ่านไม่ถูกต้อง';renderGate()}});
+  try{await fb.login($('#em').value.trim(),$('#pw').value)}catch(err){S.busy=false;const c=err.code||'';
+    const M={'auth/invalid-credential':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/wrong-password':'รหัสผ่านไม่ถูกต้อง','auth/user-not-found':'ไม่พบผู้ใช้อีเมลนี้','auth/invalid-email':'รูปแบบอีเมลไม่ถูกต้อง','auth/user-disabled':'บัญชีนี้ถูกปิดใช้งาน','auth/too-many-requests':'ลองผิดหลายครั้ง รอสักครู่แล้วลองใหม่','auth/network-request-failed':'ไม่มีอินเทอร์เน็ต','auth/unauthorized-domain':'โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase (Authorized domains)','auth/operation-not-allowed':'ยังไม่ได้เปิดการล็อกอินแบบ Email/Password ใน Firebase'};
+    S.loginErr=(M[c]||'เข้าสู่ระบบไม่สำเร็จ')+(c?` [${c.replace('auth/','')}]`:'');console.error(err);renderGate()}});
 
 /* lock again when the app returns after 60s in the background */
 let hiddenAt=0;

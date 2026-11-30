@@ -1,6 +1,6 @@
 // Offline support: app files network-first (3s timeout, falls back to cache),
 // Firebase SDK + fonts cache-first (URLs are versioned). Firestore traffic is not touched.
-const CACHE='jod-v1';
+const CACHE='jod-v2';
 const SHELL=['./','index.html','app.css','app.js','db.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const SDK=['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>'https://www.gstatic.com/firebasejs/11.0.2/'+f);
 
