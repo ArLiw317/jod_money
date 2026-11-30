@@ -240,10 +240,12 @@ document.addEventListener('keydown',e=>{
   if(S.user&&S.locked&&!e.target.closest?.('input')){if(/^[0-9]$/.test(e.key))pinkey(e.key);else if(e.key==='Backspace')pinkey('bs');return}
   if(e.key==='Escape'&&S.sheet)close();
   if(S.sheet==='tx'&&!e.target.closest?.('input')){if(/^[0-9.]$/.test(e.key))A.key(e.key);else if(e.key==='Backspace')A.key('bs');else if(e.key==='Enter')A.savetx()}});
-document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();S.busy=true;S.loginErr='';renderGate();
+document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();
+  // read the fields BEFORE re-rendering the gate (re-render replaces the inputs)
   // iOS can slip in invisible or full-width characters; normalise before sending
-  const email=$('#em').value.normalize('NFKC').replace(/[\s​-‍⁠﻿]/g,'').toLowerCase();
-  try{await fb.login(email,$('#pw').value)}catch(err){S.busy=false;const c=err.code||'';
+  const email=$('#em').value.normalize('NFKC').replace(/[\s​-‍⁠﻿]/g,'').toLowerCase(),pw=$('#pw').value;
+  S.busy=true;S.loginErr='';renderGate();
+  try{await fb.login(email,pw)}catch(err){S.busy=false;const c=err.code||'';
     const M={'auth/invalid-credential':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/wrong-password':'รหัสผ่านไม่ถูกต้อง','auth/user-not-found':'ไม่พบผู้ใช้อีเมลนี้','auth/invalid-email':'รูปแบบอีเมลไม่ถูกต้อง','auth/user-disabled':'บัญชีนี้ถูกปิดใช้งาน','auth/too-many-requests':'ลองผิดหลายครั้ง รอสักครู่แล้วลองใหม่','auth/network-request-failed':'ไม่มีอินเทอร์เน็ต','auth/unauthorized-domain':'โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase (Authorized domains)','auth/operation-not-allowed':'ยังไม่ได้เปิดการล็อกอินแบบ Email/Password ใน Firebase'};
     S.loginErr=(M[c]||'เข้าสู่ระบบไม่สำเร็จ')+(c?` [${c.replace('auth/','')}]`:'')+(c==='auth/invalid-email'?` · แอปอ่านได้ว่า "${email}" (${email.length} ตัวอักษร)`:'');console.error(err);renderGate();const e2=$('#em');if(e2)e2.value=email}});
 
