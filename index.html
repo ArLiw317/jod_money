@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>จดเงิน</title>
+<meta name="description" content="บันทึกรายรับ รายจ่าย และการผ่อนชำระ">
+<meta name="theme-color" content="#14894a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="จดเงิน">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script>try{const t=localStorage.getItem('jt');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main id="view"><p class="mu" style="padding:40px;text-align:center">กำลังโหลด…</p></main>
+</div>
+<nav class="tabs" id="tabs"></nav>
+<div id="sheet"></div>
+<div id="gate"></div>
+<div id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
